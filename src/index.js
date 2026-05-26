@@ -2,6 +2,7 @@
 // ABOUTME: Relative imports resolve when this source is placed in DWC's src/plugins/CNCVisualizer/.
 
 import CNCVisualizerPage from './CNCVisualizer.vue';
+import CNCVisualizerSettings from './Settings.vue';
 import { registerRoute } from '../../routes';
 
 export default {
@@ -12,6 +13,18 @@ export default {
           icon: 'mdi-rotate-3d-variant',
           caption: 'CNC Toolpath',
           path: '/CNCVisualizer',
+        },
+      },
+    });
+
+    registerRoute(CNCVisualizerSettings, {
+      Settings: {
+        'Machine-Specific': {
+          CNCVisualizerSettings: {
+            icon: 'mdi-rotate-3d-variant',
+            caption: 'CNC Visualizer',
+            path: '/Settings/CNCVisualizer',
+          },
         },
       },
     });
