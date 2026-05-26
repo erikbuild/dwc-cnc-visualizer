@@ -1,0 +1,7 @@
+SPDX-License-Identifier: GPL-3.0-only
+
+This project is licensed under the GNU General Public License v3.0.
+See https://www.gnu.org/licenses/gpl-3.0.html for the full license text.
+
+Portions of this code are derived from gSender by Sienci Labs Inc.,
+also licensed under GPL-3.0. See https://github.com/Sienci-Labs/gsender
