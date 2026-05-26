@@ -49,8 +49,8 @@ export class CombinedCamera extends THREE.Camera {
   view: THREE.PerspectiveCamera['view'];
   cameraO: THREE.OrthographicCamera;
   cameraP: THREE.PerspectiveCamera;
-  inPerspectiveMode: boolean;
-  inOrthographicMode: boolean;
+  inPerspectiveMode: boolean = false;
+  inOrthographicMode: boolean = false;
 
   constructor(
     width: number,
@@ -183,7 +183,7 @@ export class CombinedCamera extends THREE.Camera {
     height: number,
   ): void {
     this.view = {
-      ...this.view,
+      enabled: this.view?.enabled ?? true,
       fullWidth: fullWidth,
       fullHeight: fullHeight,
       offsetX: x,

@@ -49,22 +49,26 @@ echo "Symlinked plugin source: $PLUGIN_DIR -> $PROJECT_DIR/src"
 IMPORTS_FILE="$DWC_DIR/src/plugins/imports.ts"
 if ! grep -q "$PLUGIN_ID" "$IMPORTS_FILE" 2>/dev/null; then
   echo "Registering plugin in DWC imports..."
-  # Append the plugin registration before the closing bracket
-  cat >> "$IMPORTS_FILE" << REGISTRATION
-
-// CNC Visualizer plugin (injected by build script)
-import DwcPlugin from './DwcPlugin';
-new DwcPlugin({
-  id: '$PLUGIN_ID',
-  name: 'CNC Toolpath Visualizer',
-  author: 'Erik Reynolds',
-  version: '1.0.0',
-  loadDwcResources: () => import(
-    /* webpackChunkName: "$PLUGIN_ID" */
-    './$PLUGIN_ID/index.js'
-  )
-});
-REGISTRATION
+  # Use python to insert before the closing ]);
+  python3 -c "
+import sys
+with open('$IMPORTS_FILE', 'r') as f:
+    content = f.read()
+entry = '''
+\t{
+        id: \"$PLUGIN_ID\",
+        name: \"CNC Toolpath Visualizer\",
+        author: \"Erik Reynolds\",
+        version: \"1.0.0\",
+        loadDwcResources: () => import(
+            /* webpackChunkName: \"$PLUGIN_ID\" */
+            \"./$PLUGIN_ID/index\"
+        )
+    },'''
+content = content.replace('\\n]);', entry + '\\n]);')
+with open('$IMPORTS_FILE', 'w') as f:
+    f.write(content)
+"
 fi
 
 # Build DWC (which now includes our plugin)

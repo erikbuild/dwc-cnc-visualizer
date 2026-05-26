@@ -3,7 +3,7 @@
 
 import { FILE_TYPE } from '../types';
 import { createFastLineScanScratch, scanLineFast } from './parser';
-import type { BasicPosition, BBox, Modal, FileStats, SpindleToolEvent, FastLineScanScratch } from '../types';
+import type { BasicPosition, BBox, Modal, FileStats, FileType, SpindleToolEvent, FastLineScanScratch } from '../types';
 
 interface RotationResult {
   x: number;
@@ -15,9 +15,9 @@ interface RotationResult {
 type SpindleToolEventCode = 'S' | 'T' | 'M' | 'TC';
 
 interface VMState {
-  tools: Set<string>;
-  spindle: Set<string>;
-  feedrates: Set<string>;
+  tools: Set<string> | null;
+  spindle: Set<string> | null;
+  feedrates: Set<string> | null;
   bbox: BBox;
   usedAxes: Set<string>;
   invalidLines: string[];
@@ -357,7 +357,7 @@ export class GCodeVirtualizer {
 
       const isCurvedLine: boolean = shouldRotate(v1, v2);
       const ANGLE_THRESHOLD: number = 30;
-      const angleDiff: number = Math.abs(v2.a - v1.a);
+      const angleDiff: number = Math.abs((v2.a ?? 0) - (v1.a ?? 0));
 
       if (isCurvedLine && angleDiff > ANGLE_THRESHOLD) {
         this.fn.addCurve(
@@ -424,7 +424,7 @@ export class GCodeVirtualizer {
 
       const isCurvedLine: boolean = shouldRotate(v1, v2);
       const ANGLE_THRESHOLD: number = 30;
-      const angleDiff: number = Math.abs(v2.a - v1.a);
+      const angleDiff: number = Math.abs((v2.a ?? 0) - (v1.a ?? 0));
 
       if (isCurvedLine && angleDiff > ANGLE_THRESHOLD) {
         this.fn.addCurve(
@@ -994,7 +994,7 @@ export class GCodeVirtualizer {
         this.setModal({ tool: tool });
         // this.saveModal({ tool: tool });
         if (this.collate) {
-          this.vmState.tools.add(`T${tool}`);
+          this.vmState.tools!.add(`T${tool}`);
         }
       }
     },
@@ -1048,22 +1048,18 @@ export class GCodeVirtualizer {
 
     if (accelerations) {
       const { xAccel, yAccel, zAccel, aAccel } = accelerations;
-      this.xAccel = xAccel;
-      this.yAccel = yAccel;
-      this.zAccel = zAccel;
-      if (aAccel !== undefined) {
-        this.aAccel = aAccel;
-      }
+      if (xAccel !== undefined) this.xAccel = xAccel;
+      if (yAccel !== undefined) this.yAccel = yAccel;
+      if (zAccel !== undefined) this.zAccel = zAccel;
+      if (aAccel !== undefined) this.aAccel = aAccel;
     }
 
     if (maxFeedrates) {
       const { xMaxFeed, yMaxFeed, zMaxFeed, aMaxFeed } = maxFeedrates;
-      this.xMaxFeed = xMaxFeed;
-      this.yMaxFeed = yMaxFeed;
-      this.zMaxFeed = zMaxFeed;
-      if (aMaxFeed !== undefined) {
-        this.aMaxFeed = aMaxFeed;
-      }
+      if (xMaxFeed !== undefined) this.xMaxFeed = xMaxFeed;
+      if (yMaxFeed !== undefined) this.yMaxFeed = yMaxFeed;
+      if (zMaxFeed !== undefined) this.zMaxFeed = zMaxFeed;
+      if (aMaxFeed !== undefined) this.aMaxFeed = aMaxFeed;
     }
 
     if (rotaryDiameter !== undefined) {
@@ -1081,7 +1077,7 @@ export class GCodeVirtualizer {
       this.vmState.invalidLines = [];
     }
 
-    this.atcEnabled = atcEnabled;
+    this.atcEnabled = atcEnabled ?? false;
   }
 
   clearArgsScratch(): void {
@@ -1255,11 +1251,11 @@ export class GCodeVirtualizer {
       const code = values[i];
       if (letter === 'F') {
         this.feed = Number(code);
-        if (this.collate) this.vmState.feedrates.add(`F${code}`);
+        if (this.collate) this.vmState.feedrates!.add(`F${code}`);
         // this.saveFeedrate(code);
       }
       if (letter === 'S') {
-        if (this.collate) this.vmState.spindle.add(`S${code}`);
+        if (this.collate) this.vmState.spindle!.add(`S${code}`);
         const spindleSpeed = Number(code);
         this.updateSpindleToolEvents('S', spindleSpeed);
         if (!Number.isNaN(spindleSpeed)) {
@@ -1322,27 +1318,21 @@ export class GCodeVirtualizer {
     this.onData?.(spindleSpeedUpdate);
   }
 
-  generateFileStats() {
-    const fileTypes = {
-      [FILE_TYPE.DEFAULT]: FILE_TYPE.DEFAULT,
-      [FILE_TYPE.ROTARY]: FILE_TYPE.ROTARY,
-      [FILE_TYPE.FOUR_AXIS]: FILE_TYPE.FOUR_AXIS,
-    };
-
-    let fileType = FILE_TYPE.DEFAULT;
+  generateFileStats(): FileStats {
+    let fileType: FileType = FILE_TYPE.DEFAULT;
 
     if (this.vmState.usedAxes.has('Y') && this.vmState.usedAxes.has('A')) {
-      fileType = fileTypes[FILE_TYPE.FOUR_AXIS];
+      fileType = FILE_TYPE.FOUR_AXIS;
     } else if (this.vmState.usedAxes.has('A')) {
-      fileType = fileTypes[FILE_TYPE.ROTARY];
+      fileType = FILE_TYPE.ROTARY;
     }
 
     return {
       fileModal: this.modal.units,
       total: this.totalLines,
-      toolSet: Array.from(this.vmState.tools),
-      spindleSet: Array.from(this.vmState.spindle),
-      movementSet: Array.from(this.vmState.feedrates),
+      toolSet: Array.from(this.vmState.tools ?? []),
+      spindleSet: Array.from(this.vmState.spindle ?? []),
+      movementSet: Array.from(this.vmState.feedrates ?? []),
       estimatedTime: this.totalTime,
       bbox: this.getBBox(),
       fileType,
@@ -1358,7 +1348,7 @@ export class GCodeVirtualizer {
       x: pos.x + this.offsets.x,
       y: pos.y + this.offsets.y,
       z: pos.z + this.offsets.z,
-      a: pos.a + this.offsets.a,
+      a: (pos.a ?? 0) + (this.offsets.a ?? 0),
     };
   };
 
@@ -1446,7 +1436,7 @@ export class GCodeVirtualizer {
     if (relative === undefined) {
       relative = this.isRelativeDistance();
     }
-    return translatePosition(this.position.a, a, !!relative);
+    return translatePosition(this.position.a ?? 0, a, !!relative);
   }
 
   translateI(i: number): number {

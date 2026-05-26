@@ -29,10 +29,10 @@ A [Duet Web Control](https://github.com/Duet3D/DuetWebControl) plugin that bring
 ## Build from source
 
 ```bash
-npm install                        # dev dependencies
-npm test                           # 132 tests, no browser needed
-npm run build                      # clone DWC, inject plugin, produce ZIP
-DWC_VERSION=v3.6.2 npm run build   # target a specific DWC release
+pnpm install                        # dev dependencies
+pnpm test                           # 132 tests, no browser needed
+pnpm build                          # clone DWC, inject plugin, produce ZIP
+DWC_VERSION=v3.6.2 pnpm build       # target a specific DWC release
 ```
 
 The build script clones DWC, symlinks `src/` into `src/plugins/CNCVisualizer/`, builds with DWC's webpack, and packages the plugin chunk as an installable ZIP at `dist/CNCVisualizer.zip`.

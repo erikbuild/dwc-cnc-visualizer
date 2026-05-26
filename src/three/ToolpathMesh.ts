@@ -155,16 +155,10 @@ export class ToolpathMesh {
             [...colorArray, ...placeHolderArray, ...bufferColorArray],
             offsetIndex,
           );
-          colorAttr.addUpdateRange({
-            start: offsetIndex,
-            count: colorArray.length + placeHolderArray.length + bufferColorArray.length,
-          });
+          colorAttr.addUpdateRange(offsetIndex, colorArray.length + placeHolderArray.length + bufferColorArray.length);
         } else {
           colorAttr.set([...bufferColorArray], bufferOffsetIndex);
-          colorAttr.addUpdateRange({
-            start: bufferOffsetIndex,
-            count: bufferColorArray.length,
-          });
+          colorAttr.addUpdateRange(bufferOffsetIndex, bufferColorArray.length);
         }
         colorAttr.needsUpdate = true;
       } else {
@@ -196,7 +190,7 @@ export class ToolpathMesh {
       }
       for (let i = v2; i < v1; ++i) {
         const offsetIndex = i * 4;
-        workpiece.geometry.attributes.color.set(
+        (workpiece.geometry.attributes.color as THREE.BufferAttribute).set(
           [...sourceColors.slice(offsetIndex, offsetIndex + 4)],
           offsetIndex,
         );
@@ -280,7 +274,7 @@ export class ToolpathMesh {
         );
         updateCount = runColorArray.length + bufferColorArray.length + this.plannedColorArray.length;
       }
-      colorAttr.addUpdateRange({ start: offsetIndex, count: updateCount });
+      colorAttr.addUpdateRange(offsetIndex, updateCount);
       colorAttr.needsUpdate = true;
     }
 

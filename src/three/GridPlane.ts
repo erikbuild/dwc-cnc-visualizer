@@ -42,7 +42,7 @@ class GridPlane {
     grid.material.transparent = true;
     grid.material.depthWrite = false;
 
-    return grid;
+    this.group.add(grid);
   }
 }
 

@@ -42,7 +42,13 @@ interface TrackballControlsState {
   TOUCH_ZOOM_PAN: number;
 }
 
-export class TrackballControls extends THREE.EventDispatcher {
+interface TrackballControlsEventMap {
+  change: {};
+  start: {};
+  end: {};
+}
+
+export class TrackballControls extends THREE.EventDispatcher<TrackballControlsEventMap> {
   object: THREE.Camera;
   domElement: HTMLElement;
   enabled: boolean;

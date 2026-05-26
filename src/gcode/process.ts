@@ -319,8 +319,9 @@ export function processGCode(input: ProcessInput): ProcessResult {
   };
 
   const isNewTool = (t: number | undefined): boolean => {
-    if (currentTool !== t) {
-      currentTool = t;
+    const tool = t ?? currentTool;
+    if (currentTool !== tool) {
+      currentTool = tool;
       return true;
     }
     return false;
@@ -379,14 +380,14 @@ export function processGCode(input: ProcessInput): ProcessResult {
     const { motion, units, tool } = modal;
     registerToolChange(tool);
 
-    const hasARotation = Math.abs((v2.a || 0) - (v1.a || 0)) > 0.001;
+    const hasARotation = Math.abs((v2.a ?? 0) - (v1.a ?? 0)) > 0.001;
 
     if (hasARotation) {
       // Create helical motion with intermediate points
       // Use Math.max(1,...) — no artificial minimum; small-angle moves get 1 segment
       const segments = Math.max(
         1,
-        Math.ceil(Math.abs((v2.a || 0) - (v1.a || 0)) / 5),
+        Math.ceil(Math.abs((v2.a ?? 0) - (v1.a ?? 0)) / 5),
       );
       const opacity = motion === 'G0' ? 0.5 : 1;
 
@@ -394,7 +395,7 @@ export function processGCode(input: ProcessInput): ProcessResult {
       let prevX = 0, prevY = 0, prevZ = 0;
       for (let i = 0; i <= segments; i++) {
         const t = i / segments;
-        const interpolatedA = (v1.a || 0) + ((v2.a || 0) - (v1.a || 0)) * t;
+        const interpolatedA = (v1.a ?? 0) + ((v2.a ?? 0) - (v1.a ?? 0)) * t;
 
         const interpolatedX = v1.x + (v2.x - v1.x) * t;
         const interpolatedY = v1.y + (v2.y - v1.y) * t;
@@ -424,8 +425,8 @@ export function processGCode(input: ProcessInput): ProcessResult {
         x: v1.x,
         y: v1.y,
         z: applyRotaryRadiusOffset(v1.z),
-        a: v1.a || 0,
-      });
+        a: (v1.a ?? 0),
+      })!;
       v1.x = newV1.x;
       v1.y = newV1.y;
       v1.z = newV1.z;
@@ -434,8 +435,8 @@ export function processGCode(input: ProcessInput): ProcessResult {
         x: v2.x,
         y: v2.y,
         z: applyRotaryRadiusOffset(v2.z),
-        a: v2.a || 0,
-      });
+        a: (v2.a ?? 0),
+      })!;
       v2.x = newV2.x;
       v2.y = newV2.y;
       v2.z = newV2.z;
@@ -451,21 +452,21 @@ export function processGCode(input: ProcessInput): ProcessResult {
     const { motion, tool } = modal;
     registerToolChange(tool);
 
-    const hasARotation = Math.abs((v2.a || 0) - (v1.a || 0)) > 0.001;
+    const hasARotation = Math.abs((v2.a ?? 0) - (v1.a ?? 0)) > 0.001;
 
     if (hasARotation) {
       // Create helical curve with A-axis rotation
       // Use Math.max(1,...) — no artificial minimum; small-angle moves get 1 segment
       const segments = Math.max(
         1,
-        Math.ceil(Math.abs((v2.a || 0) - (v1.a || 0)) / 5),
+        Math.ceil(Math.abs((v2.a ?? 0) - (v1.a ?? 0)) / 5),
       );
 
       // Reusable scalars — no per-iteration object allocation
       let prevX = 0, prevY = 0, prevZ = 0;
       for (let i = 0; i <= segments; i++) {
         const t = i / segments;
-        const interpolatedA = (v1.a || 0) + ((v2.a || 0) - (v1.a || 0)) * t;
+        const interpolatedA = (v1.a ?? 0) + ((v2.a ?? 0) - (v1.a ?? 0)) * t;
 
         const interpolatedX = v1.x + (v2.x - v1.x) * t;
         const interpolatedY = v1.y + (v2.y - v1.y) * t;
@@ -495,14 +496,14 @@ export function processGCode(input: ProcessInput): ProcessResult {
         x: v1.x,
         y: v1.y,
         z: applyRotaryRadiusOffset(v1.z),
-        a: v1.a || 0,
-      });
+        a: (v1.a ?? 0),
+      })!;
       const updatedV2 = rotateAxis('x', {
         x: v2.x,
         y: v2.y,
         z: applyRotaryRadiusOffset(v2.z),
-        a: v2.a || 0,
-      });
+        a: (v2.a ?? 0),
+      })!;
 
       const radius = v2.z;
       const startAngle = Math.atan2(updatedV1.z, updatedV1.y);
@@ -625,9 +626,9 @@ export function processGCode(input: ProcessInput): ProcessResult {
   const tVertices = toUsedFloat32View(vertices);
   const tByteOffsets = toUsedUint32View(byteOffsets);
 
-  let colorArray = new Float32Array(0);
+  let colorArray: Float32Array<ArrayBuffer> = new Float32Array(0);
   if (theme) {
-    colorArray = toUsedFloat32View(colorValues);
+    colorArray = new Float32Array(toUsedFloat32View(colorValues));
   }
 
   return {

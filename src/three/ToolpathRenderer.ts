@@ -33,8 +33,8 @@ export class ToolpathRenderer {
   private controls: TrackballControls;
   private toolpathMesh: ToolpathMesh | null;
   private pointer: THREE.Mesh;
-  private axes: THREE.Object3D;
-  private grid: THREE.LineSegments;
+  private axes: CoordinateAxes;
+  private grid: GridPlane;
   private theme: Map<string, string>;
   private dirty: boolean;
   private animationFrameId: number | null;
@@ -71,11 +71,11 @@ export class ToolpathRenderer {
     this.controls.addEventListener('change', () => { this.dirty = true; });
 
     const gridColor = new THREE.Color(this.theme.get(GRID_PART));
-    this.grid = new GridPlane(200, 200, 10, gridColor) as unknown as THREE.LineSegments;
-    this.scene.add(this.grid);
+    this.grid = new GridPlane(200, 200, 10, gridColor);
+    this.scene.add(this.grid.group);
 
-    this.axes = new CoordinateAxes(200, 200, 200) as unknown as THREE.Object3D;
-    this.scene.add(this.axes);
+    this.axes = new CoordinateAxes(200, 200, 200);
+    this.scene.add(this.axes.group);
 
     this.pointer = new CuttingPointer({ color: 0xffffff, diameter: 2 }) as unknown as THREE.Mesh;
     this.pointer.visible = false;

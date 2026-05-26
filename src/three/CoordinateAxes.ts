@@ -94,7 +94,6 @@ class CoordinateAxes {
       ), // -Z
     );
 
-    return this.group;
   }
 }
 
