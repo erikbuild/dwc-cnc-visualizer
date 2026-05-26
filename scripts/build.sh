@@ -58,7 +58,7 @@ new DwcPlugin({
   id: '$PLUGIN_ID',
   name: 'CNC Toolpath Visualizer',
   author: 'Erik Reynolds',
-  version: '0.1.0',
+  version: '1.0.0',
   loadDwcResources: () => import(
     /* webpackChunkName: "$PLUGIN_ID" */
     './$PLUGIN_ID/index.js'

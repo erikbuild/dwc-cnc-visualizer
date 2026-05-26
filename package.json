@@ -1,6 +1,6 @@
 {
   "name": "dwc-cnc-visualizer",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "DWC plugin for CNC toolpath visualization, ported from gSender",
   "license": "GPL-3.0-only",
   "author": "Erik Reynolds <me@erik.build>",
